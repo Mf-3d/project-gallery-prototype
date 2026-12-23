@@ -1,0 +1,31 @@
+import { Item } from "./elements/Item";
+import { Rack } from "./elements/Rack";
+import { Shelf } from "./elements/Shelf";
+import { Hook } from "./elements/Hook";
+import { WallDisplay } from "./elements/Walldisplay";
+import { Screen } from "./elements/screens/Screen";
+
+export function ShopLayout() {
+  return (
+    <>
+      <Rack category="applications" position={[0, 0, 0]}>
+        <Shelf position={[0, 1, 0]}>
+          <Item id="cliibot" position={[0, 0, 0.3]} scale={1.2} />
+        </Shelf>
+        <Hook position={[0.8, 3, 0]}>
+          <Item id="nyonk-engine" position={[0, 0, 0.3]} />
+        </Hook>
+        {/* <WallDisplay type="monitor" position={[0, 5, -0.4]}>
+          <Screen type="video" src="/assets/videos/monitor-test.mp4" fit="contain" />
+        </WallDisplay>
+
+        <WallDisplay type="frame" position={[0, 4, -0.4]}>
+          <Screen type="image" src="/assets/images/monitor-test.png" fit="cover" size={[1.04, 0.94]} />
+        </WallDisplay> */}
+      </Rack>
+      <Rack category="mmd" position={[2, 0, -3]} />
+      <Rack category="games" position={[4, 0, -6]} />
+      <Rack category="libraries" position={[6, 0, -9]}></Rack>
+    </>
+  );
+}

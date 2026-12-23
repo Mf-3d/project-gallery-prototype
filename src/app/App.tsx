@@ -1,5 +1,7 @@
+import { ShopScene } from "../features/project-shop/scene/ShopScene";
+
 function App() {
-  return <ProjectGallery />;
+  return <ShopScene />;
 }
 
 export default App;

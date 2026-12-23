@@ -1,0 +1,23 @@
+import { Clone, useGLTF } from "@react-three/drei";
+import type { ReactNode } from "react";
+
+const MODEL_PATH = "/assets/models/project-shop/shelf.glb";
+
+type ShelfProps = {
+  children?: ReactNode;
+  position?: [number, number, number];
+};
+
+export function Shelf({
+  children,
+  position = [0, 0, 0],
+}: ShelfProps) {
+  const { scene } = useGLTF(MODEL_PATH);
+
+  return (
+    <group position={position}>
+      <Clone object={scene} />
+      {children}
+    </group>
+  );
+}
