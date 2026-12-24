@@ -1,5 +1,5 @@
 import { ShopScene } from "../features/project-gallery/scene/ShopScene";
-import { AudioProvider} from "../features/audio/AudioProvider";
+import { AudioProvider} from "../shared/audio/AudioProvider";
 
 function App(): React.JSX.Element {
   return (

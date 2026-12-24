@@ -16,7 +16,7 @@ export function Screen({
   size = [1.15, 0.7],
   isPoweredOn,
 }: ScreenProps): React.JSX.Element {
-  if (!isPoweredOn) {
+  if (isPoweredOn === false) {
     return (
       <mesh>
         <planeGeometry args={size} />

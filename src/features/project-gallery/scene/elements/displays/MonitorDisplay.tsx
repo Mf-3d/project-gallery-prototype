@@ -1,9 +1,9 @@
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { audioManager } from "../../../../audio/audioInstance";
-import { useAudio } from "../../../../audio/useAudio";
-import { audioAssets } from "../../../../audio/audioAssets";
+import { audioManager } from "../../../../../shared/audio/audioInstance";
+import { useAudio } from "../../../../../shared/audio/useAudio";
+import { audioAssets } from "../../../../../shared/audio/audioAssets";
 
 type MonitorDisplayProps = {
   children?: (isPoweredOn: boolean) => ReactNode;

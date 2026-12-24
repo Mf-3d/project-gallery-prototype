@@ -20,8 +20,7 @@ export function ShopLayout(): React.JSX.Element {
             <Screen type="video" src="/assets/videos/monitor-test.mp4" isPoweredOn={isPoweredOn} />
           )}
         </WallDisplay>
-
-        <WallDisplay type="frame" position={[0, 4, -0.4]}>
+        <WallDisplay type="frame" position={[0, 3.5, -0.4]}>
           <Screen
             type="image"
             src="/assets/images/monitor-test.png"

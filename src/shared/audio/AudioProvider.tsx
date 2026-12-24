@@ -16,11 +16,15 @@ export function AudioProvider({ children }: AudioProviderProps): React.JSX.Eleme
 
     Promise.all(
       Object.values(audioAssets).map((asset) => audioManager.loadSound(asset.id, asset.src))
-    ).then(() => {
-      if (isMounted) {
-        setIsAudioReady(true);
-      }
-    });
+    )
+      .then(() => {
+        if (isMounted) {
+          setIsAudioReady(true);
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load audio assets:", error);
+      });
 
     return () => {
       isMounted = false;
