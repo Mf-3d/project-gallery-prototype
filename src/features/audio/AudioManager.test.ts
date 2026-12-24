@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioManager } from "./AudioManager";
 
+type AudioFetchResponse = {
+  ok: boolean;
+  arrayBuffer: () => Promise<ArrayBuffer>;
+};
+
 const mockSuccessfulAudioFetch = () => {
   const fetchMock = vi.fn(async () => ({
     ok: true,
@@ -12,7 +17,17 @@ const mockSuccessfulAudioFetch = () => {
   return fetchMock;
 };
 
-const createGainMock = () => ({
+type GainMock = {
+  gain: {
+    value: number;
+    cancelScheduledValues: ReturnType<typeof vi.fn>;
+    setValueAtTime: ReturnType<typeof vi.fn>;
+    linearRampToValueAtTime: ReturnType<typeof vi.fn>;
+  };
+  connect: ReturnType<typeof vi.fn>;
+};
+
+const createGainMock = (): GainMock => ({
   gain: {
     value: 1,
     cancelScheduledValues: vi.fn(),
@@ -22,41 +37,80 @@ const createGainMock = () => ({
   connect: vi.fn(),
 });
 
-const eventListeners = new Map<string, EventListener>();
+type BufferSourceMock = {
+  buffer: AudioBuffer | null;
+  loop: boolean;
+  connect: ReturnType<typeof vi.fn>;
+  start: ReturnType<typeof vi.fn>;
+  stop: ReturnType<typeof vi.fn>;
+  addEventListener: (type: string, listener: EventListener) => void;
+  disconnect: ReturnType<typeof vi.fn>;
+  emit: (type: "ended") => void;
+};
 
 class AudioContextMock {
   static instance: AudioContextMock;
 
-  readonly gainNodes: ReturnType<typeof createGainMock>[] = [];
+  readonly gainNodes: GainMock[] = [];
+  readonly bufferSources: BufferSourceMock[] = [];
 
   constructor() {
     AudioContextMock.instance = this;
   }
 
-  createGain = vi.fn(() => {
+  createGain = vi.fn((): GainMock => {
     const gainNode = createGainMock();
     this.gainNodes.push(gainNode);
     return gainNode;
   });
 
-  destination = {};
+  destination: AudioDestinationNode = {} as AudioDestinationNode;
   currentTime = 0;
-  state = "suspended";
+  state: AudioContextState = "suspended";
 
-  resume = vi.fn();
-  suspend = vi.fn();
-  decodeAudioData = vi.fn(async () => ({}) as AudioBuffer);
-  createBufferSource = vi.fn(() => ({
-    buffer: null as AudioBuffer | null,
-    loop: false,
-    connect: vi.fn(),
-    start: vi.fn(),
-    stop: vi.fn(),
-    addEventListener: vi.fn((type: string, listener: EventListener) => {
-      eventListeners.set(type, listener);
-    }),
-    disconnect: vi.fn(),
-  }));
+  resume = vi.fn(async (): Promise<void> => {});
+  suspend = vi.fn(async (): Promise<void> => {});
+  decodeAudioData = vi.fn(async (): Promise<AudioBuffer> => {
+    return {} as AudioBuffer;
+  });
+  createBufferSource = vi.fn((): BufferSourceMock => {
+    const listeners = new Map<string, EventListener>();
+
+    const source: BufferSourceMock = {
+      buffer: null as AudioBuffer | null,
+      loop: false,
+      connect: vi.fn(),
+      start: vi.fn(),
+      stop: vi.fn(),
+      addEventListener: vi.fn((type: string, listener: EventListener) => {
+        listeners.set(type, listener);
+      }),
+      disconnect: vi.fn(),
+      emit: (type: "ended") => {
+        listeners.get(type)?.(new Event(type));
+      },
+    };
+
+    this.bufferSources.push(source);
+
+    return source;
+  });
+
+  get masterGain() {
+    return this.gainNodes[0];
+  }
+
+  get bgmGain() {
+    return this.gainNodes[1];
+  }
+
+  get seGain() {
+    return this.gainNodes[2];
+  }
+
+  get bgmFadeGain() {
+    return this.gainNodes[3];
+  }
 }
 
 let audioManager: AudioManager;
@@ -80,25 +134,25 @@ describe("AudioManager", () => {
     it("masterの音量を設定できる", () => {
       audioManager.setVolume("master", 0.5);
 
-      expect(audioContext.gainNodes[0].gain.value).toBe(0.5);
+      expect(audioContext.masterGain.gain.value).toBe(0.5);
     });
 
     it("BGMの音量を設定できる", () => {
       audioManager.setVolume("bgm", 0.3);
-      expect(audioContext.gainNodes[1].gain.value).toBe(0.3);
+      expect(audioContext.bgmGain.gain.value).toBe(0.3);
     });
 
     it("SEの音量を設定できる", () => {
       audioManager.setVolume("se", 0.8);
-      expect(audioContext.gainNodes[2].gain.value).toBe(0.8);
+      expect(audioContext.seGain.gain.value).toBe(0.8);
     });
 
     it("音量を0〜1の範囲に制限できる", () => {
       audioManager.setVolume("master", 1.5);
-      expect(audioContext.gainNodes[0].gain.value).toBe(1);
+      expect(audioContext.masterGain.gain.value).toBe(1);
 
       audioManager.setVolume("master", -0.5);
-      expect(audioContext.gainNodes[0].gain.value).toBe(0);
+      expect(audioContext.masterGain.gain.value).toBe(0);
     });
 
     it("複数チャンネルの音量をまとめて設定できる", () => {
@@ -108,9 +162,9 @@ describe("AudioManager", () => {
         se: 0.6,
       });
 
-      expect(audioContext.gainNodes[0].gain.value).toBe(0.4);
-      expect(audioContext.gainNodes[1].gain.value).toBe(0.5);
-      expect(audioContext.gainNodes[2].gain.value).toBe(0.6);
+      expect(audioContext.masterGain.gain.value).toBe(0.4);
+      expect(audioContext.bgmGain.gain.value).toBe(0.5);
+      expect(audioContext.seGain.gain.value).toBe(0.6);
     });
   });
 
@@ -154,12 +208,7 @@ describe("AudioManager", () => {
     });
 
     it("読み込み済みの音声を再取得しない", async () => {
-      const fetchMock = vi.fn(async () => ({
-        ok: true,
-        arrayBuffer: vi.fn(async () => new ArrayBuffer(8)),
-      }));
-
-      vi.stubGlobal("fetch", fetchMock);
+      const fetchMock = mockSuccessfulAudioFetch();
 
       await audioManager.loadSound("test", "/audio/test.mp3");
       await audioManager.loadSound("test", "/audio/test.mp3");
@@ -168,14 +217,11 @@ describe("AudioManager", () => {
     });
 
     it("同時に読み込まれた音声の重複取得を防ぐ", async () => {
-      let resolveFetch!: (value: { ok: boolean; arrayBuffer: () => Promise<ArrayBuffer> }) => void;
+      let resolveFetch!: (value: AudioFetchResponse) => void;
 
       const fetchMock = vi.fn(
         () =>
-          new Promise<{
-            ok: boolean;
-            arrayBuffer: () => Promise<ArrayBuffer>;
-          }>((resolve) => {
+          new Promise<AudioFetchResponse>((resolve) => {
             resolveFetch = resolve;
           })
       );
@@ -270,9 +316,9 @@ describe("AudioManager", () => {
 
       audioManager.playSound("test", "se");
 
-      const source = audioContext.createBufferSource.mock.results[0].value;
+      const source = audioContext.bufferSources[0];
 
-      expect(source.connect).toHaveBeenCalledWith(audioContext.gainNodes[2]);
+      expect(source.connect).toHaveBeenCalledWith(audioContext.seGain);
       expect(source.start).toHaveBeenCalledOnce();
     });
 
@@ -283,9 +329,9 @@ describe("AudioManager", () => {
 
       audioManager.playSound("test", "bgm");
 
-      const source = audioContext.createBufferSource.mock.results[0].value;
+      const source = audioContext.bufferSources[0];
 
-      expect(source.connect).toHaveBeenCalledWith(audioContext.gainNodes[1]);
+      expect(source.connect).toHaveBeenCalledWith(audioContext.bgmGain);
       expect(source.start).toHaveBeenCalledOnce();
     });
 
@@ -320,12 +366,12 @@ describe("AudioManager", () => {
 
       audioManager.playBgm("test");
 
-      const source = audioContext.createBufferSource.mock.results[0].value;
+      const source = audioContext.bufferSources[0];
 
       expect(source.buffer).not.toBeNull();
       expect(source.loop).toBe(false);
       expect(source.start).toHaveBeenCalledOnce();
-      expect(source.connect).toHaveBeenCalledWith(audioContext.gainNodes[3]);
+      expect(source.connect).toHaveBeenCalledWith(audioContext.bgmFadeGain);
     });
 
     it("BGMを10秒かけてフェードインする", async () => {
@@ -335,7 +381,7 @@ describe("AudioManager", () => {
 
       audioManager.playBgm("test");
 
-      const fadeGain = audioContext.gainNodes[3];
+      const fadeGain = audioContext.bgmFadeGain;
 
       expect(fadeGain.gain.setValueAtTime).toHaveBeenCalledWith(0, audioContext.currentTime);
 
@@ -353,7 +399,7 @@ describe("AudioManager", () => {
 
       audioManager.playBgm("first");
 
-      const firstSource = audioContext.createBufferSource.mock.results[0].value;
+      const firstSource = audioContext.bufferSources[0];
 
       audioManager.playBgm("second");
 
@@ -370,13 +416,10 @@ describe("AudioManager", () => {
 
       audioManager.playBgm("test");
 
-      const endedListener = eventListeners.get("ended");
-
-      endedListener?.(new Event("ended"));
+      const source = audioContext.bufferSources[0];
+      source.emit("ended");
 
       expect(vi.getTimerCount()).toBe(1);
-
-      vi.useRealTimers();
     });
 
     it("BGM終了から1.5秒後に次の曲へ進む", async () => {
@@ -387,19 +430,17 @@ describe("AudioManager", () => {
       await audioManager.loadSound("test", "/audio/test.mp3");
       audioManager.playBgm("test");
 
-      const endedListener = eventListeners.get("ended");
+      const source = audioContext.bufferSources[0];
 
       const playNextBgmSpy = vi.spyOn(audioManager, "playNextBgm");
 
-      endedListener?.(new Event("ended"));
+      source.emit("ended");
 
       await vi.advanceTimersByTimeAsync(1499);
       expect(playNextBgmSpy).not.toHaveBeenCalled();
 
       await vi.advanceTimersByTimeAsync(1);
       expect(playNextBgmSpy).toHaveBeenCalledOnce();
-
-      vi.useRealTimers();
     });
   });
 
@@ -472,9 +513,7 @@ describe("AudioManager", () => {
 
       audioManager.stopBgm();
 
-      const fadeGain = audioContext.gainNodes[3];
-
-      expect(fadeGain.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(
+      expect(audioContext.bgmFadeGain.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(
         0,
         audioContext.currentTime + 10
       );
@@ -486,7 +525,7 @@ describe("AudioManager", () => {
       await audioManager.loadSound("test", "/audio/test.mp3");
       audioManager.playBgm("test");
 
-      const source = audioContext.createBufferSource.mock.results[0].value;
+      const source = audioContext.bufferSources[0];
 
       audioManager.stopBgm();
 
@@ -525,17 +564,14 @@ describe("AudioManager", () => {
 
       audioManager.playPlaylist(["first", "second"]);
 
-      const endedListener = eventListeners.get("ended");
-
-      endedListener?.(new Event("ended"));
+      const source = audioContext.bufferSources[0];
+      source.emit("ended");
 
       expect(vi.getTimerCount()).toBe(1);
 
       audioManager.stopBgm();
 
       expect(vi.getTimerCount()).toBe(0);
-
-      vi.useRealTimers();
     });
 
     it("存在しないBGMを再生しようとするとエラーを投げる", () => {
@@ -552,10 +588,8 @@ describe("AudioManager", () => {
       await audioManager.loadSound("test", "/audio/test.mp3");
       audioManager.playBgm("test");
 
-      const source = audioContext.createBufferSource.mock.results[0].value;
-      const endedListener = eventListeners.get("ended");
-
-      endedListener?.(new Event("ended"));
+      const source = audioContext.bufferSources[0];
+      source.emit("ended");
 
       expect(source.disconnect).toHaveBeenCalledOnce();
     });
@@ -568,12 +602,12 @@ describe("AudioManager", () => {
 
       audioManager.playPlaylist(["first", "second"]);
 
-      const endedListener = eventListeners.get("ended");
+      const source = audioContext.bufferSources[0];
 
       const playNextBgmSpy = vi.spyOn(audioManager, "playNextBgm");
 
       audioManager.stopBgm();
-      endedListener?.(new Event("ended"));
+      source.emit("ended");
 
       expect(playNextBgmSpy).not.toHaveBeenCalled();
     });
