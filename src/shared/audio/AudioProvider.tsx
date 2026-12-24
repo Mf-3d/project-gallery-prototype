@@ -7,7 +7,9 @@ type AudioProviderProps = {
   children: ReactNode;
 };
 
-export function AudioProvider({ children }: AudioProviderProps): React.JSX.Element {
+export function AudioProvider({
+  children,
+}: AudioProviderProps): React.JSX.Element {
   const [isAudioReady, setIsAudioReady] = useState(false);
   const [isAudioUnlocked, setIsAudioUnlocked] = useState(false);
 
@@ -15,7 +17,9 @@ export function AudioProvider({ children }: AudioProviderProps): React.JSX.Eleme
     let isMounted = true;
 
     Promise.all(
-      Object.values(audioAssets).map((asset) => audioManager.loadSound(asset.id, asset.src))
+      Object.values(audioAssets).map((asset) =>
+        audioManager.loadSound(asset.id, asset.src),
+      ),
     )
       .then(() => {
         if (isMounted) {
@@ -47,12 +51,6 @@ export function AudioProvider({ children }: AudioProviderProps): React.JSX.Eleme
       document.removeEventListener("pointerdown", unlockAudio);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isAudioReady || !isAudioUnlocked) return;
-
-    audioManager.playPlaylist(["drift-ice", "ice-interlude", "frozen-world"]);
-  }, [isAudioReady, isAudioUnlocked]);
 
   return (
     <AudioContext.Provider value={{ isAudioReady, isAudioUnlocked }}>

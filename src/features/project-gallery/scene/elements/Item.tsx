@@ -1,11 +1,19 @@
 import { useGLTF } from "@react-three/drei";
 import { exhibits } from "../../data/exhibits";
+import { ProductTooltip } from "../../../../shared/components/ProductTooltip";
+import { ProductOutline } from "../../../../shared/components/ProductOutline";
+import { useMemo } from "react";
 
 type ItemProps = {
   id: string;
   position?: [number, number, number];
   rotation?: [number, number, number];
   scale?: number;
+  onSelect?: (id: string) => void;
+  onFocus?: (id: string) => void;
+  onBlur?: (id: string) => void;
+  onTap?: (id: string) => void;
+  isFocused?: boolean;
 };
 
 export function Item({
@@ -13,6 +21,11 @@ export function Item({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   scale = 1,
+  onSelect,
+  onFocus,
+  onBlur,
+  onTap,
+  isFocused,
 }: ItemProps): React.JSX.Element {
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);
 
@@ -22,9 +35,44 @@ export function Item({
 
   const { scene } = useGLTF(exhibit.modelPath);
 
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+
   return (
-    <group position={position} rotation={rotation} scale={scale}>
-      <primitive object={scene.clone()} />
+    <group
+      position={position}
+      rotation={rotation}
+      scale={scale}
+      onPointerUp={(event) => {
+        event.stopPropagation();
+
+        if (event.nativeEvent.pointerType === "mouse") {
+          onSelect?.(id);
+          return;
+        }
+
+        if (isFocused) {
+          onSelect?.(id);
+          return;
+        }
+
+        onFocus?.(id);
+      }}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        onFocus?.(id);
+      }}
+      onPointerOut={(event) => {
+        event.stopPropagation();
+        onBlur?.(id);
+      }}
+    >
+      {isFocused && (
+        <>
+          <ProductTooltip name={exhibit.title} />
+          <ProductOutline scene={clonedScene} />
+        </>
+      )}
+      <primitive object={clonedScene} />
     </group>
   );
 }

@@ -19,7 +19,7 @@ export const exhibits: ShopExhibit[] = [
   {
     id: "nyonk-engine",
     title: "Nyonk-engine",
-    description: "小さなクリオネ型ロボット",
+    description: "猫のマスコット",
     type: "library",
     modelPath: "/assets/models/nyonk-engine-twin.glb",
   },
