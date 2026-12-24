@@ -29,7 +29,7 @@ export function ShopScene() {
       }}
     >
       <color attach="background" args={["#f0f0f0"]} />
-      <fog attach="fog" args={["#f0f0f0", 10, 18]} />
+      <fog attach="fog" args={["#f0f0f0", 14, 24]} />
 
       <ambientLight intensity={1.2} />
       <directionalLight

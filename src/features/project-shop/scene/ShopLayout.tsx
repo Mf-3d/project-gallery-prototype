@@ -15,13 +15,20 @@ export function ShopLayout() {
         <Hook position={[0.8, 3, 0]}>
           <Item id="nyonk-engine" position={[0, 0, 0.3]} />
         </Hook>
-        {/* <WallDisplay type="monitor" position={[0, 5, -0.4]}>
-          <Screen type="video" src="/assets/videos/monitor-test.mp4" fit="contain" />
+        <WallDisplay type="monitor" position={[0, 5, -0.4]}>
+          {(isPoweredOn) => (
+            <Screen type="video" src="/assets/videos/monitor-test.mp4" isPoweredOn={isPoweredOn} />
+          )}
         </WallDisplay>
 
         <WallDisplay type="frame" position={[0, 4, -0.4]}>
-          <Screen type="image" src="/assets/images/monitor-test.png" fit="cover" size={[1.04, 0.94]} />
-        </WallDisplay> */}
+          <Screen
+            type="image"
+            src="/assets/images/monitor-test.png"
+            fit="cover"
+            size={[1.04, 0.94]}
+          />
+        </WallDisplay>
       </Rack>
       <Rack category="mmd" position={[2, 0, -3]} />
       <Rack category="games" position={[4, 0, -6]} />

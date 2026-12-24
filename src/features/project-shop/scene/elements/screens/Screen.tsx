@@ -6,9 +6,25 @@ type ScreenProps = {
   src: string;
   fit?: "cover" | "contain";
   size?: [number, number];
+  isPoweredOn?: boolean;
 };
 
-export function Screen({ type, src, fit = "contain", size = [1.15, 0.7] }: ScreenProps) {
+export function Screen({
+  type,
+  src,
+  fit = "contain",
+  size = [1.15, 0.7],
+  isPoweredOn,
+}: ScreenProps) {
+  if (!isPoweredOn) {
+    return (
+      <mesh>
+        <planeGeometry args={size} />
+        <meshBasicMaterial color="#000000" />
+      </mesh>
+    );
+  }
+
   switch (type) {
     case "image": {
       return <ImageScreen src={src} fit={fit} size={size} />;

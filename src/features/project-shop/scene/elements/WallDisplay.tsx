@@ -4,12 +4,21 @@ import { MonitorDisplay } from "./displays/MonitorDisplay";
 
 type WallDisplayType = "frame" | "monitor";
 
-type WallDisplayProps = {
-  children?: ReactNode;
+type WallDisplayBaseProps = {
   type: WallDisplayType;
   position?: [number, number, number];
   rotation?: [number, number, number];
 };
+
+type WallDisplayProps =
+  | (WallDisplayBaseProps & {
+      type: "frame";
+      children?: ReactNode;
+    })
+  | (WallDisplayBaseProps & {
+      type: "monitor";
+      children?: (isPoweredOn: boolean) => ReactNode;
+    });
 
 export function WallDisplay({
   children,
@@ -19,9 +28,11 @@ export function WallDisplay({
 }: WallDisplayProps) {
   return (
     <group position={position} rotation={rotation}>
-      {type === "monitor" && <MonitorDisplay>{children}</MonitorDisplay>}
-      {type === "frame" && <FrameDisplay>{children}</FrameDisplay>}
-      {children}
+      {type === "frame" && <FrameDisplay>{children as ReactNode}</FrameDisplay>}
+
+      {type === "monitor" && (
+        <MonitorDisplay>{children as (isPoweredOn: boolean) => ReactNode}</MonitorDisplay>
+      )}
     </group>
   );
 }

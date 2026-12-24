@@ -1,23 +1,71 @@
-import type { ReactNode } from "react";
+import * as THREE from "three";
+import { useGLTF } from "@react-three/drei";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { audioManager } from "../../../../audio/audioInstance";
+import { useAudio } from "../../../../audio/useAudio";
+import { audioAssets } from "../../../../audio/audioAssets";
 
 type MonitorDisplayProps = {
-  children?: ReactNode;
+  children?: (isPoweredOn: boolean) => ReactNode;
 };
 
-export function MonitorDisplay({ children }: MonitorDisplayProps) {
-  return (
-    <group position={[0, 0, 0.5]}>
-      <MonitorFrame />
-      {children}
-    </group>
-  );
-}
+const MODEL_PATH = "/assets/models/project-shop/monitor.glb";
 
-function MonitorFrame() {
+export function MonitorDisplay({ children }: MonitorDisplayProps) {
+  const [isPoweredOn, setIsPoweredOn] = useState(true);
+  const { isAudioReady } = useAudio();
+
+  const { scene } = useGLTF(MODEL_PATH);
+
+  const monitor = useMemo(() => {
+    const clonedScene = scene.clone();
+
+    clonedScene.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+
+      object.material = Array.isArray(object.material)
+        ? object.material.map((material) => material.clone())
+        : object.material.clone();
+    });
+
+    return clonedScene;
+  }, [scene]);
+
+  useEffect(() => {
+    monitor.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+
+      for (const material of materials) {
+        if (material.name !== "M_Power_Indicator") continue;
+        if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+
+        material.emissive.set(isPoweredOn ? "#ff3030" : "#000000");
+        material.emissiveIntensity = isPoweredOn ? 1 : 0;
+      }
+    });
+  }, [monitor, isPoweredOn]);
+
   return (
-    <mesh>
-      <boxGeometry args={[1.3, 0.85, 0.1]} />
-      <meshStandardMaterial color="#252525" />
-    </mesh>
+    <group
+      position={[0, 0, 0.7]}
+      onClick={async () => {
+        const nextPowerState = !isPoweredOn;
+
+        if (isAudioReady) {
+          await audioManager.resume();
+
+          const sound = nextPowerState ? audioAssets.monitorPowerOn : audioAssets.monitorPowerOff;
+
+          audioManager.playSound(sound.id, sound.channel);
+        }
+
+        setIsPoweredOn(nextPowerState);
+      }}
+    >
+      <primitive object={monitor} />
+      {children?.(isPoweredOn)}
+    </group>
   );
 }
