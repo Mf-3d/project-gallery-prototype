@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { ShopLayout } from "./ShopLayout";
-import { CheckerboardGround } from "../components/CheckerboardGround";
-import { RetroRenderer } from "../components/RetroRenderer";
+import { CheckerboardGround } from "../../../shared/components/CheckerboardGround";
+import { RetroRenderer } from "../../../shared/components/RetroRenderer";
 
 export function ShopScene(): React.JSX.Element {
   return (
