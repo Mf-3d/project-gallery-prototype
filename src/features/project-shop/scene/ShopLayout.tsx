@@ -2,10 +2,10 @@ import { Item } from "./elements/Item";
 import { Rack } from "./elements/Rack";
 import { Shelf } from "./elements/Shelf";
 import { Hook } from "./elements/Hook";
-import { WallDisplay } from "./elements/Walldisplay";
+import { WallDisplay } from "./elements/WallDisplay";
 import { Screen } from "./elements/screens/Screen";
 
-export function ShopLayout() {
+export function ShopLayout(): React.JSX.Element {
   return (
     <>
       <Rack category="applications" position={[0, 0, 0]}>

@@ -4,7 +4,7 @@ import { ShopLayout } from "./ShopLayout";
 import { CheckerboardGround } from "../components/CheckerboardGround";
 import { RetroRenderer } from "../components/RetroRenderer";
 
-export function ShopScene() {
+export function ShopScene(): React.JSX.Element {
   return (
     <Canvas
       shadows

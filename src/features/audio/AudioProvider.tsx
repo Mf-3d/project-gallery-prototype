@@ -7,7 +7,7 @@ type AudioProviderProps = {
   children: ReactNode;
 };
 
-export function AudioProvider({ children }: AudioProviderProps) {
+export function AudioProvider({ children }: AudioProviderProps): React.JSX.Element {
   const [isAudioReady, setIsAudioReady] = useState(false);
   const [isAudioUnlocked, setIsAudioUnlocked] = useState(false);
 
@@ -28,7 +28,7 @@ export function AudioProvider({ children }: AudioProviderProps) {
   }, []);
 
   useEffect(() => {
-    const unlockAudio = async () => {
+    const unlockAudio = async (): Promise<void> => {
       try {
         await audioManager.resume();
         setIsAudioUnlocked(true);

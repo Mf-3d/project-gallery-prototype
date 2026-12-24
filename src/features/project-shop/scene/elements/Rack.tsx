@@ -13,7 +13,7 @@ export function Rack({
   children,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
-}: RackProps) {
+}: RackProps): React.JSX.Element {
   return (
     <group
       name={`rack-${category}`}

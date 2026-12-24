@@ -8,7 +8,7 @@ type ImageScreenProps = {
   size: [number, number];
 };
 
-export function ImageScreen({ src, fit = "contain", size }: ImageScreenProps) {
+export function ImageScreen({ src, fit = "contain", size }: ImageScreenProps): React.JSX.Element {
   const texture = useTexture(src) as THREE.Texture;
   const image = texture.image as HTMLImageElement;
 

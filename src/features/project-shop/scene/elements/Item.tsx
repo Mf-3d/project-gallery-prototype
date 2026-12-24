@@ -8,7 +8,12 @@ type ItemProps = {
   scale?: number;
 };
 
-export function Item({ id, position = [0, 0, 0], rotation = [0, 0, 0], scale = 1 }: ItemProps) {
+export function Item({
+  id,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+  scale = 1,
+}: ItemProps): React.JSX.Element {
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);
 
   if (!exhibit) {

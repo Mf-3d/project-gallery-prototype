@@ -7,7 +7,7 @@ type VideoScreenProps = {
   size: [number, number];
 };
 
-export function VideoScreen({ src, fit = "contain", size }: VideoScreenProps) {
+export function VideoScreen({ src, fit = "contain", size }: VideoScreenProps): React.JSX.Element | null {
   const [videoSize, setVideoSize] = useState({
     width: 0,
     height: 0,
@@ -77,7 +77,7 @@ export function VideoScreen({ src, fit = "contain", size }: VideoScreenProps) {
   }, [texture, fit, videoSize, screenWidth, screenHeight]);
 
   useEffect(() => {
-    const handleLoadedMetadata = () => {
+    const handleLoadedMetadata = (): void => {
       setVideoSize({
         width: video.videoWidth,
         height: video.videoHeight,

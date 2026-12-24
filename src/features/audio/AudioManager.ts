@@ -44,7 +44,7 @@ export class AudioManager {
     this.setVolumes(this.defaultVolumes);
   }
 
-  setVolume(channel: AudioChannel | "master", volume: number) {
+  setVolume(channel: AudioChannel | "master", volume: number): void {
     const normalizedVolume = Math.max(0, Math.min(1, volume));
 
     switch (channel) {
@@ -68,13 +68,13 @@ export class AudioManager {
     this.setVolume("se", settings.se);
   }
 
-  async resume() {
+  async resume(): Promise<void> {
     if (this.context.state === "suspended") {
       await this.context.resume();
     }
   }
 
-  async suspend() {
+  async suspend(): Promise<void> {
     if (this.context.state === "running") {
       await this.context.suspend();
     }

@@ -6,6 +6,7 @@ type AudioFetchResponse = {
   arrayBuffer: () => Promise<ArrayBuffer>;
 };
 
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 const mockSuccessfulAudioFetch = () => {
   const fetchMock = vi.fn(async () => ({
     ok: true,
@@ -96,19 +97,19 @@ class AudioContextMock {
     return source;
   });
 
-  get masterGain() {
+  get masterGain(): GainMock {
     return this.gainNodes[0];
   }
 
-  get bgmGain() {
+  get bgmGain(): GainMock {
     return this.gainNodes[1];
   }
 
-  get seGain() {
+  get seGain(): GainMock {
     return this.gainNodes[2];
   }
 
-  get bgmFadeGain() {
+  get bgmFadeGain(): GainMock {
     return this.gainNodes[3];
   }
 }

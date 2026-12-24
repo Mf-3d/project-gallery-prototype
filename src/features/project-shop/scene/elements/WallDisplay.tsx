@@ -25,7 +25,7 @@ export function WallDisplay({
   type,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
-}: WallDisplayProps) {
+}: WallDisplayProps): React.JSX.Element {
   return (
     <group position={position} rotation={rotation}>
       {type === "frame" && <FrameDisplay>{children as ReactNode}</FrameDisplay>}

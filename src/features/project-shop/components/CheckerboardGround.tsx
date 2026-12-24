@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { useEffect, useMemo } from "react";
 
-export function CheckerboardGround() {
+export function CheckerboardGround(): React.JSX.Element {
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 64;

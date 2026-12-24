@@ -9,7 +9,11 @@ type HookProps = {
   rotation?: [number, number, number];
 };
 
-export function Hook({ children, position = [0, 0, 0], rotation = [0, 0, 0] }: HookProps) {
+export function Hook({
+  children,
+  position = [0, 0, 0],
+  rotation = [0, 0, 0],
+}: HookProps): React.JSX.Element {
   const { scene } = useGLTF(MODEL_PATH);
 
   return (

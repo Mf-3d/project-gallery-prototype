@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 const MODEL_PATH = "/assets/models/standard-display-rack.glb";
 
-export function StandardDisplayRack() {
+export function StandardDisplayRack(): React.JSX.Element {
   const gltf = useGLTF(MODEL_PATH);
 
   useEffect(() => {

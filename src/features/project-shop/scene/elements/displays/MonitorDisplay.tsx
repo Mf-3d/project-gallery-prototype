@@ -11,7 +11,7 @@ type MonitorDisplayProps = {
 
 const MODEL_PATH = "/assets/models/project-shop/monitor.glb";
 
-export function MonitorDisplay({ children }: MonitorDisplayProps) {
+export function MonitorDisplay({ children }: MonitorDisplayProps): React.JSX.Element {
   const [isPoweredOn, setIsPoweredOn] = useState(true);
   const { isAudioReady } = useAudio();
 

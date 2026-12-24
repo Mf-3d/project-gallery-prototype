@@ -11,7 +11,7 @@ type ShelfProps = {
 export function Shelf({
   children,
   position = [0, 0, 0],
-}: ShelfProps) {
+}: ShelfProps): React.JSX.Element {
   const { scene } = useGLTF(MODEL_PATH);
 
   return (

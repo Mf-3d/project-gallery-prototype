@@ -4,7 +4,7 @@ type FrameDisplayProps = {
   children?: ReactNode;
 };
 
-export function FrameDisplay({ children }: FrameDisplayProps) {
+export function FrameDisplay({ children }: FrameDisplayProps): React.JSX.Element {
   return (
     <group position={[0, 0, 0.5]}>
       {/* 上 */}

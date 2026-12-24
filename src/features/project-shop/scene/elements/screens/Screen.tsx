@@ -15,7 +15,7 @@ export function Screen({
   fit = "contain",
   size = [1.15, 0.7],
   isPoweredOn,
-}: ScreenProps) {
+}: ScreenProps): React.JSX.Element {
   if (!isPoweredOn) {
     return (
       <mesh>

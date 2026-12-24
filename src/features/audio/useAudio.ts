@@ -1,7 +1,7 @@
 import { useContext } from "react";
-import { AudioContext } from "./AudioContext";
+import { AudioContext, type AudioContextValue } from "./AudioContext";
 
-export function useAudio() {
+export function useAudio(): AudioContextValue {
   const context = useContext(AudioContext);
 
   if (!context) {
