@@ -24,7 +24,6 @@ export function Item({
   onSelect,
   onFocus,
   onBlur,
-  onTap,
   isFocused,
 }: ItemProps): React.JSX.Element {
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);

@@ -9,7 +9,6 @@ import { audioManager } from "../../../shared/audio/audioInstance";
 
 export function ShopLayout(): React.JSX.Element {
   const [focusedExhibitId, setFocusedExhibitId] = useState<string | null>(null);
-  const [selectedExhibitId, setSelectedExhibitId] = useState<string | null>(null);
 
   return (
     <>
@@ -19,10 +18,8 @@ export function ShopLayout(): React.JSX.Element {
             id="cliibot"
             position={[0, 0, 0.3]}
             scale={1.2}
-            onSelect={(id) => {
+            onSelect={() => {
               audioManager.playSelect();
-              setSelectedExhibitId(id);
-              // setFocusedExhibitId(null);
             }}
             onFocus={setFocusedExhibitId}
             onBlur={(id) => {
@@ -35,10 +32,8 @@ export function ShopLayout(): React.JSX.Element {
           <Item
             id="nyonk-engine"
             position={[0, 0, 0.3]}
-            onSelect={(id) => {
+            onSelect={() => {
               audioManager.playSelect();
-              setSelectedExhibitId(id);
-              // setFocusedExhibitId(null);
             }}
             onFocus={setFocusedExhibitId}
             onBlur={(id) => {
