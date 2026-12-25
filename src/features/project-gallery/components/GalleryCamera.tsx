@@ -12,7 +12,7 @@ export function GalleryCamera({ progress }: GalleryCameraProps): null {
   const targetPosition = useRef(new THREE.Vector3(2.5, 5.2, 7.5));
   const lookAtTarget = useRef(new THREE.Vector3(0, 3.2, 0));
 
-  const startCameraPosition = new THREE.Vector3(2.5, 5.2, 7.5);
+  const startCameraPosition = new THREE.Vector3(0, 5.2, 7.5);
   const endCameraPosition = new THREE.Vector3(7.5, 5.2, -0.5);
 
   const startLookAt = new THREE.Vector3(0, 3.2, 0);

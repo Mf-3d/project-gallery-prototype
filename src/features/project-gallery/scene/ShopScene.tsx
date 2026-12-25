@@ -142,7 +142,7 @@ export function ShopScene(): React.JSX.Element {
           toneMapping: THREE.NoToneMapping,
         }}
         camera={{
-          position: [2.5, 5.2, 7.5],
+          position: [0, 5.2, 7.5],
           fov: 45,
           near: 0.1,
           far: 1000,
