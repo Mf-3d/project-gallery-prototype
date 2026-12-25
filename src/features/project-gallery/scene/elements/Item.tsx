@@ -4,6 +4,8 @@ import { ProductTooltip } from "../../../../shared/components/ProductTooltip";
 import { ProductOutline } from "../../../../shared/components/ProductOutline";
 import { useMemo } from "react";
 import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
+import exhibitsData from "../../../../shared/data/exhibits.json";
+import { ExhibitsSchema } from "../../../../shared/domain/exhibits/ExhibitSchema";
 
 type ItemProps = {
   id: string;
@@ -27,6 +29,7 @@ export function Item({
   onBlur,
   isFocused,
 }: ItemProps): React.JSX.Element {
+  const exhibits = ExhibitsSchema.parse(exhibitsData);
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);
 
   if (!exhibit) {
