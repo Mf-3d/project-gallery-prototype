@@ -18,7 +18,7 @@ export function AudioProvider({
 
     Promise.all(
       Object.values(audioAssets).map((asset) =>
-        audioManager.loadSound(asset.id, asset.src),
+        audioManager.loadSound(asset.id, `${import.meta.env.BASE_URL}${asset.src}`),
       ),
     )
       .then(() => {
