@@ -1,5 +1,4 @@
 import { useGLTF } from "@react-three/drei";
-import { exhibits } from "../../data/exhibits";
 import { ProductTooltip } from "../../../../shared/components/ProductTooltip";
 import { ProductOutline } from "../../../../shared/components/ProductOutline";
 import { useMemo } from "react";
