@@ -1,7 +1,7 @@
 import { Clone, useGLTF } from "@react-three/drei";
 import type { ReactNode } from "react";
 
-const MODEL_PATH = "/assets/models/project-shop/shelf.glb";
+const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/shelf.glb`;
 
 type ShelfProps = {
   children?: ReactNode;

@@ -1,26 +1,24 @@
-export type ExhibitType = "application" | "mmd" | "game" | "library";
+import type { Exhibit } from "../../../shared/domain/exhibits/Exhibit";
 
-export type ShopExhibit = {
-  id: string;
-  title: string;
-  description: string;
-  type: ExhibitType;
-  modelPath: string;
-};
-
-export const exhibits: ShopExhibit[] = [
+export const exhibits: Exhibit[] = [
   {
     id: "cliibot",
     title: "Cliibot",
     description: "小さなクリオネ型ロボット",
     type: "application",
-    modelPath: "/assets/models/cliibot-trio.glb",
+    iconPath: "assets/images/cliibot.png",
+    models: {
+      gallery: "assets/models/cliibot-trio.glb",
+    },
   },
   {
     id: "nyonk-engine",
     title: "Nyonk-engine",
     description: "猫のマスコット",
     type: "library",
-    modelPath: "/assets/models/nyonk-engine-twin.glb",
+    iconPath: "assets/images/nyonk-engine.png",
+    models: {
+      gallery: "assets/models/nyonk-engine-twin.glb",
+    },
   },
 ];

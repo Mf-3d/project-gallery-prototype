@@ -22,7 +22,7 @@ export function ShopLayout(): React.JSX.Element {
             onSelect={(id) => {
               audioManager.playSelect();
               setSelectedExhibitId(id);
-              setFocusedExhibitId(null);
+              // setFocusedExhibitId(null);
             }}
             onFocus={setFocusedExhibitId}
             onBlur={(id) => {
@@ -49,13 +49,17 @@ export function ShopLayout(): React.JSX.Element {
         </Hook>
         <WallDisplay type="monitor" position={[0, 5, -0.4]}>
           {(isPoweredOn) => (
-            <Screen type="video" src="/assets/videos/monitor-test.mp4" isPoweredOn={isPoweredOn} />
+            <Screen
+              type="video"
+              src={`${import.meta.env.BASE_URL}/assets/videos/monitor-test.mp4`}
+              isPoweredOn={isPoweredOn}
+            />
           )}
         </WallDisplay>
         <WallDisplay type="frame" position={[0, 3.5, -0.4]}>
           <Screen
             type="image"
-            src="/assets/images/monitor-test.png"
+            src={`${import.meta.env.BASE_URL}/assets/images/monitor-test.png`}
             fit="cover"
             size={[1.04, 0.94]}
           />

@@ -9,7 +9,7 @@ type MonitorDisplayProps = {
   children?: (isPoweredOn: boolean) => ReactNode;
 };
 
-const MODEL_PATH = "/assets/models/project-shop/monitor.glb";
+const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/monitor.glb`;
 
 export function MonitorDisplay({ children }: MonitorDisplayProps): React.JSX.Element {
   const [isPoweredOn, setIsPoweredOn] = useState(true);

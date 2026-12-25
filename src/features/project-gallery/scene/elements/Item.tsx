@@ -33,7 +33,15 @@ export function Item({
     throw new Error(`Exhibit not found: ${id}`);
   }
 
-  const { scene } = useGLTF(exhibit.modelPath);
+  const relativeModelPath = exhibit.models.gallery;
+
+  if (!relativeModelPath) {
+    throw new Error(`Gallery model not found for exhibit: ${exhibit.id}`);
+  }
+
+  const modelPath = `${import.meta.env.BASE_URL}${relativeModelPath}`;
+
+  const { scene } = useGLTF(modelPath);
 
   const clonedScene = useMemo(() => scene.clone(), [scene]);
 

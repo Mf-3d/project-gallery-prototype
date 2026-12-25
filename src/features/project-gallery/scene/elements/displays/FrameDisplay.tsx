@@ -6,7 +6,7 @@ type FrameDisplayProps = {
   children?: ReactNode;
 };
 
-const MODEL_PATH = "/assets/models/project-shop/frame.glb";
+const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/frame.glb`;
 
 export function FrameDisplay({ children }: FrameDisplayProps): React.JSX.Element {
   const { scene } = useGLTF(MODEL_PATH);
