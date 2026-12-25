@@ -16,6 +16,7 @@ type ItemProps = {
   onBlur?: (id: string) => void;
   onTap?: (id: string) => void;
   isFocused?: boolean;
+  suppressClick: React.RefObject<boolean>;
 };
 
 export function Item({
@@ -27,6 +28,7 @@ export function Item({
   onFocus,
   onBlur,
   isFocused,
+  suppressClick,
 }: ItemProps): React.JSX.Element {
   const exhibits = ExhibitsSchema.parse(exhibitsData);
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);
@@ -54,6 +56,10 @@ export function Item({
       scale={scale}
       onPointerUp={(event) => {
         event.stopPropagation();
+
+        if (suppressClick.current) {
+          return;
+        }
 
         if (event.nativeEvent.pointerType === "mouse") {
           onSelect?.(id);

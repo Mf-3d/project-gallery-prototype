@@ -7,13 +7,18 @@ import { Screen } from "./elements/screens/Screen";
 import { useState } from "react";
 import { audioManager } from "../../../shared/audio/audioInstance";
 import { resolveAssetPath } from "../../../shared/assets/resolveAssetPath";
+import { getGalleryZonePosition } from "../data/galleryZones";
 
-export function ShopLayout(): React.JSX.Element {
+type ShopLayoutProps = {
+  suppressClick: React.RefObject<boolean>;
+};
+
+export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Element {
   const [focusedExhibitId, setFocusedExhibitId] = useState<string | null>(null);
 
   return (
     <>
-      <Rack category="applications" position={[0, 0, 0]}>
+      <Rack category="applications" position={getGalleryZonePosition("applications")}>
         <Shelf position={[0, 1, 0]}>
           <Item
             id="cliibot"
@@ -27,6 +32,7 @@ export function ShopLayout(): React.JSX.Element {
               setFocusedExhibitId((currentId) => (currentId === id ? null : currentId));
             }}
             isFocused={focusedExhibitId === "cliibot"}
+            suppressClick={suppressClick}
           />
         </Shelf>
         <Hook position={[0.8, 3, 0]}>
@@ -41,6 +47,7 @@ export function ShopLayout(): React.JSX.Element {
               setFocusedExhibitId((currentId) => (currentId === id ? null : currentId));
             }}
             isFocused={focusedExhibitId === "nyonk-engine"}
+            suppressClick={suppressClick}
           />
         </Hook>
         <WallDisplay type="monitor" position={[0, 5, -0.4]}>
@@ -61,9 +68,9 @@ export function ShopLayout(): React.JSX.Element {
           />
         </WallDisplay>
       </Rack>
-      <Rack category="mmd" position={[2, 0, -3]} />
-      <Rack category="games" position={[4, 0, -6]} />
-      <Rack category="libraries" position={[6, 0, -9]}></Rack>
+      <Rack category="mmd" position={getGalleryZonePosition("mmd")} />
+      <Rack category="games" position={getGalleryZonePosition("games")} />
+      <Rack category="libraries" position={getGalleryZonePosition("libraries")}></Rack>
     </>
   );
 }

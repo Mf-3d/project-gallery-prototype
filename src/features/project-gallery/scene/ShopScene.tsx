@@ -3,48 +3,179 @@ import { Canvas } from "@react-three/fiber";
 import { ShopLayout } from "./ShopLayout";
 import { CheckerboardGround } from "../../../shared/components/CheckerboardGround";
 import { RetroRenderer } from "../../../shared/components/RetroRenderer";
+import { GalleryCamera } from "../components/GalleryCamera";
+import { useEffect, useRef, useState } from "react";
+import { galleryZones, getGalleryZoneId, getGalleryZoneProgress } from "../data/galleryZones";
 
 export function ShopScene(): React.JSX.Element {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  function getProgressFromHash(): number | null {
+    const hash = window.location.hash.slice(1);
+
+    if (!hash) return null;
+
+    const category = galleryZones.find((zone) => zone.id === hash);
+
+    if (!category) return null;
+
+    return getGalleryZoneProgress(category.id);
+  }
+
+  const [progress, setProgress] = useState(() => getProgressFromHash() ?? 0);
+
+  const isInitialRender = useRef(true);
+
+  const dragStart = useRef<{
+    x: number;
+    progress: number;
+    pointerId: number;
+    isDragging: boolean;
+  } | null>(null);
+  const suppressClick = useRef(false);
+
+  function clampProgress(value: number): number {
+    return Math.max(0, Math.min(1, value));
+  }
+
+  useEffect(() => {
+    const element = containerRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    function handleWheel(event: WheelEvent): void {
+      event.preventDefault();
+
+      setProgress((current) => clampProgress(current + event.deltaY * 0.001));
+    }
+
+    element.addEventListener("wheel", handleWheel, {
+      passive: false,
+    });
+
+    return () => {
+      element.removeEventListener("wheel", handleWheel);
+    };
+  }, []);
+
+  const previousCategory = useRef(getGalleryZoneId(progress));
+
+  useEffect(() => {
+    if (isInitialRender.current) {
+      isInitialRender.current = false;
+      return;
+    }
+
+    const category = getGalleryZoneId(progress);
+    const hash = `#${category}`;
+
+    if (previousCategory.current !== category) {
+      window.history.pushState({ category }, "", hash);
+      previousCategory.current = category;
+      return;
+    }
+
+    window.history.replaceState({ category }, "", hash);
+  }, [progress]);
+
   return (
-    <Canvas
-      shadows
-      dpr={0.9}
-      gl={{
-        antialias: false,
-        toneMapping: THREE.NoToneMapping,
-      }}
-      camera={{
-        position: [2.5, 5.2, 7.5],
-        fov: 45,
-        near: 0.1,
-        far: 1000,
-      }}
-      onCreated={({ camera }) => {
-        camera.lookAt(0, 3.2, 0);
-      }}
+    <div
+      ref={containerRef}
+
       style={{
         width: "100%",
         height: "95vh",
-        touchAction: "none",
+        overflow: "hidden",
+      }}
+
+      onPointerDown={(event) => {
+        suppressClick.current = false;
+
+        dragStart.current = {
+          x: event.clientX,
+          progress,
+          pointerId: event.pointerId,
+          isDragging: false,
+        };
+      }}
+
+      onPointerUp={(event) => {
+        const start = dragStart.current;
+
+        if (!start || start.pointerId !== event.pointerId) {
+          return;
+        }
+
+        suppressClick.current = start.isDragging;
+        dragStart.current = null;
+      }}
+
+      onPointerCancel={() => {
+        dragStart.current = null;
+      }}
+
+      onPointerMove={(event) => {
+        const start = dragStart.current;
+
+        if (!start || start.pointerId !== event.pointerId) {
+          return;
+        }
+
+        const deltaX = event.clientX - start.x;
+
+        if (!start.isDragging && Math.abs(deltaX) < 6) {
+          return;
+        }
+
+        start.isDragging = true;
+
+        setProgress(clampProgress(start.progress - deltaX * 0.001));
       }}
     >
-      <color attach="background" args={["#f0f0f0"]} />
-      <fog attach="fog" args={["#f0f0f0", 14, 24]} />
+      <Canvas
+        shadows
+        dpr={0.9}
+        gl={{
+          antialias: false,
+          toneMapping: THREE.NoToneMapping,
+        }}
+        camera={{
+          position: [2.5, 5.2, 7.5],
+          fov: 45,
+          near: 0.1,
+          far: 1000,
+        }}
+        onCreated={({ camera }) => {
+          camera.lookAt(0, 3.2, 0);
+        }}
+        style={{
+          width: "100%",
+          height: "100%",
+          touchAction: "none",
+        }}
+      >
+        <color attach="background" args={["#f0f0f0"]} />
+        <fog attach="fog" args={["#f0f0f0", 14, 24]} />
 
-      <ambientLight intensity={1.2} />
-      <directionalLight
-        position={[5, 10, 7]}
-        intensity={1.5}
-        castShadow
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={512}
-      />
+        <ambientLight intensity={1.2} />
+        <directionalLight
+          position={[5, 10, 7]}
+          intensity={1.5}
+          castShadow
+          shadow-mapSize-width={512}
+          shadow-mapSize-height={512}
+        />
 
-      <CheckerboardGround />
+        <CheckerboardGround />
 
-      <ShopLayout />
+        <GalleryCamera progress={progress} />
 
-      <RetroRenderer />
-    </Canvas>
+        <ShopLayout suppressClick={suppressClick} />
+
+        <RetroRenderer />
+      </Canvas>
+    </div>
   );
 }
