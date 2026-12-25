@@ -4,18 +4,25 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { audioManager } from "../../../../../shared/audio/audioInstance";
 import { useAudio } from "../../../../../shared/audio/useAudio";
 import { audioAssets } from "../../../../../shared/audio/audioAssets";
+import { resolveAssetPath } from "../../../../../shared/assets/resolveAssetPath";
 
 type MonitorDisplayProps = {
   children?: (isPoweredOn: boolean) => ReactNode;
 };
 
-const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/monitor.glb`;
+const relativeModelPath = "assets/models/project-shop/monitor.glb";
+
+if (!relativeModelPath) {
+  throw new Error(`Monitor model not found`);
+}
+
+const modelPath = resolveAssetPath(relativeModelPath);
 
 export function MonitorDisplay({ children }: MonitorDisplayProps): React.JSX.Element {
   const [isPoweredOn, setIsPoweredOn] = useState(true);
   const { isAudioReady } = useAudio();
 
-  const { scene } = useGLTF(MODEL_PATH);
+  const { scene } = useGLTF(modelPath);
 
   const monitor = useMemo(() => {
     const clonedScene = scene.clone();

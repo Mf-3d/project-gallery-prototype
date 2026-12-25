@@ -6,6 +6,7 @@ import { WallDisplay } from "./elements/WallDisplay";
 import { Screen } from "./elements/screens/Screen";
 import { useState } from "react";
 import { audioManager } from "../../../shared/audio/audioInstance";
+import { resolveAssetPath } from "../../../shared/assets/resolveAssetPath";
 
 export function ShopLayout(): React.JSX.Element {
   const [focusedExhibitId, setFocusedExhibitId] = useState<string | null>(null);
@@ -46,7 +47,7 @@ export function ShopLayout(): React.JSX.Element {
           {(isPoweredOn) => (
             <Screen
               type="video"
-              src={`${import.meta.env.BASE_URL}/assets/videos/monitor-test.mp4`}
+              src={resolveAssetPath("assets/videos/monitor-test.mp4")}
               isPoweredOn={isPoweredOn}
             />
           )}
@@ -54,7 +55,7 @@ export function ShopLayout(): React.JSX.Element {
         <WallDisplay type="frame" position={[0, 3.5, -0.4]}>
           <Screen
             type="image"
-            src={`${import.meta.env.BASE_URL}/assets/images/monitor-test.png`}
+            src={resolveAssetPath("assets/images/monitor-test.png")}
             fit="cover"
             size={[1.04, 0.94]}
           />

@@ -1,7 +1,14 @@
 import { Clone, useGLTF } from "@react-three/drei";
 import type { ReactNode } from "react";
+import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
 
-const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/shelf.glb`;
+const relativeModelPath = "assets/models/project-shop/shelf.glb";
+
+if (!relativeModelPath) {
+  throw new Error(`Shelf model not found`);
+}
+
+const modelPath = resolveAssetPath(relativeModelPath);
 
 type ShelfProps = {
   children?: ReactNode;
@@ -12,7 +19,7 @@ export function Shelf({
   children,
   position = [0, 0, 0],
 }: ShelfProps): React.JSX.Element {
-  const { scene } = useGLTF(MODEL_PATH);
+  const { scene } = useGLTF(modelPath);
 
   return (
     <group position={position}>

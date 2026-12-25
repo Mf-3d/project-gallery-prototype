@@ -1,11 +1,18 @@
 import * as THREE from "three";
 import { Clone, useGLTF } from "@react-three/drei";
 import { useEffect } from "react";
+import { resolveAssetPath } from "../../../shared/assets/resolveAssetPath";
 
-const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/standard-display-rack.glb`;
+const relativeModelPath = "assets/models/standard-display-rack.glb";
+
+if (!relativeModelPath) {
+  throw new Error(`Rack model not found`);
+}
+
+const modelPath = resolveAssetPath(relativeModelPath);
 
 export function StandardDisplayRack(): React.JSX.Element {
-  const gltf = useGLTF(MODEL_PATH);
+  const gltf = useGLTF(modelPath);
 
   useEffect(() => {
     gltf.scene.traverse((object) => {

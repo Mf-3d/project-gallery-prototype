@@ -1,7 +1,14 @@
 import { Clone, useGLTF } from "@react-three/drei";
 import type { ReactNode } from "react";
+import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
 
-const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/hook.glb`;
+const relativeModelPath = "assets/models/project-shop/hook.glb";
+
+if (!relativeModelPath) {
+  throw new Error(`Hook model not found`);
+}
+
+const modelPath = resolveAssetPath(relativeModelPath);
 
 type HookProps = {
   children?: ReactNode;
@@ -14,7 +21,7 @@ export function Hook({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
 }: HookProps): React.JSX.Element {
-  const { scene } = useGLTF(MODEL_PATH);
+  const { scene } = useGLTF(modelPath);
 
   return (
     <group position={position} rotation={rotation}>

@@ -1,15 +1,23 @@
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { useMemo, type ReactNode } from "react";
+import { resolveAssetPath } from "../../../../../shared/assets/resolveAssetPath";
 
 type FrameDisplayProps = {
   children?: ReactNode;
 };
 
-const MODEL_PATH = `${import.meta.env.BASE_URL}/assets/models/project-shop/frame.glb`;
+
+const relativeModelPath = "assets/models/project-shop/frame.glb";
+
+if (!relativeModelPath) {
+  throw new Error(`Frame model not found`);
+}
+
+const modelPath = resolveAssetPath(relativeModelPath);
 
 export function FrameDisplay({ children }: FrameDisplayProps): React.JSX.Element {
-  const { scene } = useGLTF(MODEL_PATH);
+  const { scene } = useGLTF(modelPath);
 
   const frame = useMemo(() => {
     const clonedScene = scene.clone();

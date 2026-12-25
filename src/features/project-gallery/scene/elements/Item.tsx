@@ -3,6 +3,7 @@ import { exhibits } from "../../data/exhibits";
 import { ProductTooltip } from "../../../../shared/components/ProductTooltip";
 import { ProductOutline } from "../../../../shared/components/ProductOutline";
 import { useMemo } from "react";
+import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
 
 type ItemProps = {
   id: string;
@@ -38,7 +39,7 @@ export function Item({
     throw new Error(`Gallery model not found for exhibit: ${exhibit.id}`);
   }
 
-  const modelPath = `${import.meta.env.BASE_URL}${relativeModelPath}`;
+  const modelPath = resolveAssetPath(relativeModelPath);
 
   const { scene } = useGLTF(modelPath);
 
