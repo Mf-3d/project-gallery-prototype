@@ -86,8 +86,9 @@ export function ShopScene(): React.JSX.Element {
 
       style={{
         width: "100%",
-        height: "95vh",
+        height: "100%",
         overflow: "hidden",
+        position: "relative",
       }}
 
       onPointerDown={(event) => {
