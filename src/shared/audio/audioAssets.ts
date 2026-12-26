@@ -24,4 +24,9 @@ export const audioAssets = {
     src: "assets/sounds/frozen-world.mp3",
     channel: "bgm",
   },
+  collision: {
+    id: "collision",
+    src: "assets/sounds/collision.ogg",
+    channel: "se",
+  },
 } as const;

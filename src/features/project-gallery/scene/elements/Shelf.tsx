@@ -1,6 +1,8 @@
+import * as THREE from "three";
 import { Clone, useGLTF } from "@react-three/drei";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
+import { CuboidCollider, RigidBody } from "@react-three/rapier";
 
 const relativeModelPath = "assets/models/project-shop/shelf.glb";
 
@@ -15,16 +17,20 @@ type ShelfProps = {
   position?: [number, number, number];
 };
 
-export function Shelf({
-  children,
-  position = [0, 0, 0],
-}: ShelfProps): React.JSX.Element {
+export function Shelf({ children, position = [0, 0, 0] }: ShelfProps): React.JSX.Element {
   const { scene } = useGLTF(modelPath);
 
   return (
-    <group position={position}>
-      <Clone object={scene} />
-      {children}
-    </group>
+    <RigidBody type="fixed" colliders={false}>
+      <group position={position}>
+        <Clone object={scene} />
+
+        <CuboidCollider args={[0.96, 0.0412, 0.3]} position={[0, 0, 0]} />
+
+        <CuboidCollider args={[0.8136, 0.065, 0.4]} position={[0, 0, 0]} />
+
+        {children}
+      </group>
+    </RigidBody>
   );
 }

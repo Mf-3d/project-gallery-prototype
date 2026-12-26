@@ -33,6 +33,9 @@ export class AudioManager {
   private readonly playlistInterval = 1.5;
   private playlistTimer: ReturnType<typeof setTimeout> | null = null;
 
+  private lastCollisionSoundTime = 0;
+  private readonly collisionSoundCooldown = 0.12;
+
   constructor() {
     this.context = new AudioContext();
 
@@ -118,6 +121,39 @@ export class AudioManager {
     }
   }
 
+  playCollision(id: string, intensity: number): void {
+    const now = this.context.currentTime;
+
+    if (now - this.lastCollisionSoundTime < this.collisionSoundCooldown) {
+      return;
+    }
+
+    const buffer = this.buffers.get(id);
+
+    if (!buffer) return;
+
+    this.lastCollisionSoundTime = now;
+
+    const normalizedIntensity = Math.max(0, Math.min(1, intensity / 30));
+
+    const source = this.context.createBufferSource();
+    const gain = this.context.createGain();
+
+    source.buffer = buffer;
+
+    gain.gain.value = 0.2 + normalizedIntensity * 0.8;
+
+    source.connect(gain);
+    gain.connect(this.seGain);
+
+    source.start();
+
+    source.onended = () => {
+      source.disconnect();
+      gain.disconnect();
+    };
+  }
+
   playSound(id: string, channel: AudioChannel): void {
     const buffer = this.buffers.get(id);
 
@@ -181,11 +217,7 @@ export class AudioManager {
 
     const normalizedVolume = Math.max(0, Math.min(1, volume));
 
-    loopSound.gain.gain.setTargetAtTime(
-      normalizedVolume,
-      this.context.currentTime,
-      0.08,
-    );
+    loopSound.gain.gain.setTargetAtTime(normalizedVolume, this.context.currentTime, 0.08);
   }
 
   playBgm(id: string): void {
@@ -275,8 +307,7 @@ export class AudioManager {
   playNextBgm(): void {
     if (this.currentPlaylist.length === 0) return;
 
-    this.currentPlaylistIndex =
-      (this.currentPlaylistIndex + 1) % this.currentPlaylist.length;
+    this.currentPlaylistIndex = (this.currentPlaylistIndex + 1) % this.currentPlaylist.length;
 
     this.playBgm(this.currentPlaylist[this.currentPlaylistIndex]);
   }

@@ -4,6 +4,7 @@ import { ProductOutline } from "../../../../shared/components/ProductOutline";
 import { useMemo } from "react";
 import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
 import { exhibits } from "../../../../shared/data/loadExhibits";
+import { PhysicsExhibit } from "./PsysicsExhibit";
 
 type ItemProps = {
   id: string;
@@ -16,6 +17,7 @@ type ItemProps = {
   onTap?: (id: string) => void;
   isFocused?: boolean;
   suppressClick: React.RefObject<boolean>;
+  isDestroyerMode?: boolean;
 };
 
 export function Item({
@@ -28,6 +30,7 @@ export function Item({
   onBlur,
   isFocused,
   suppressClick,
+  isDestroyerMode,
 }: ItemProps): React.JSX.Element {
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);
 
@@ -48,45 +51,50 @@ export function Item({
   const clonedScene = useMemo(() => scene.clone(), [scene]);
 
   return (
-    <group
+    <PhysicsExhibit
       position={position}
       rotation={rotation}
       scale={scale}
-      onPointerUp={(event) => {
-        event.stopPropagation();
-
-        if (suppressClick.current) {
-          return;
-        }
-
-        if (event.nativeEvent.pointerType === "mouse") {
-          onSelect?.(id);
-          return;
-        }
-
-        if (isFocused) {
-          onSelect?.(id);
-          return;
-        }
-
-        onFocus?.(id);
-      }}
-      onPointerOver={(event) => {
-        event.stopPropagation();
-        onFocus?.(id);
-      }}
-      onPointerOut={(event) => {
-        event.stopPropagation();
-        onBlur?.(id);
-      }}
+      isDestroyerMode={isDestroyerMode ?? false}
+      colliderSize={[0.5, 0.5, 0.5]}
+      restitution={0.5}
     >
-      {isFocused && (
-        <>
-          <ProductTooltip name={exhibit.title} />
-          <ProductOutline scene={clonedScene} />
-        </>
-      )}
-      <primitive object={clonedScene} />
-    </group>
+      <group
+        onPointerUp={(event) => {
+          event.stopPropagation();
+
+          if (suppressClick.current) return;
+
+          if (event.nativeEvent.pointerType === "mouse") {
+            onSelect?.(id);
+            return;
+          }
+
+          if (isFocused) {
+            onSelect?.(id);
+            return;
+          }
+
+          onFocus?.(id);
+        }}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          onFocus?.(id);
+        }}
+        onPointerOut={(event) => {
+          event.stopPropagation();
+          onBlur?.(id);
+        }}
+      >
+        {isFocused && (
+          <>
+            <ProductTooltip name={exhibit.title} />
+            <ProductOutline scene={clonedScene} />
+          </>
+        )}
+
+        <primitive object={clonedScene} />
+      </group>
+    </PhysicsExhibit>
   );
 }

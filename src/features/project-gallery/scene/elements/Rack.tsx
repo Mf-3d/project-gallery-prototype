@@ -1,3 +1,4 @@
+import { RigidBody } from "@react-three/rapier";
 import { StandardDisplayRack } from "../StandardDisplayRack";
 import type { ShopCategory } from "../../data/categories";
 
@@ -15,13 +16,15 @@ export function Rack({
   rotation = [0, 0, 0],
 }: RackProps): React.JSX.Element {
   return (
-    <group
-      name={`rack-${category}`}
-      position={position}
-      rotation={rotation}
-    >
-      <StandardDisplayRack />
-      {children}
-    </group>
+    <RigidBody type="fixed" colliders={false}>
+      <group
+        name={`rack-${category}`}
+        position={position}
+        rotation={rotation}
+      >
+        <StandardDisplayRack />
+        {children}
+      </group>
+    </RigidBody>
   );
 }

@@ -34,6 +34,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             }}
             isFocused={focusedExhibitId === "cliibot"}
             suppressClick={suppressClick}
+            isDestroyerMode={isDestroyerMode}
           />
         </Shelf>
         <Hook position={[0.8, 3, 0]}>
@@ -49,6 +50,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             }}
             isFocused={focusedExhibitId === "nyonk-engine"}
             suppressClick={suppressClick}
+            isDestroyerMode={isDestroyerMode}
           />
         </Hook>
         <WallDisplay type="monitor" position={[0, 5, -0.4]}>
