@@ -1,8 +1,11 @@
 .app {
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) 42px;
+  grid-template-rows:
+    minmax(0, 1fr)
+    calc(42px + env(safe-area-inset-bottom, 0px));
   overflow: hidden;
 }
 
