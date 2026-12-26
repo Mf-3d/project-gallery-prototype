@@ -21,7 +21,7 @@ const modelPath = resolveAssetPath(relativeModelPath);
 
 export function FrameDisplay({
   children,
-  isDestroyerMode,
+  isDestroyerMode = false,
   position,
   rotation,
 }: FrameDisplayProps): React.JSX.Element {

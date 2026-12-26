@@ -15,7 +15,7 @@ type ShopLayoutProps = {
 
 export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Element {
   const [focusedExhibitId, setFocusedExhibitId] = useState<string | null>(null);
-  const [isDestroyerMode, setIsDestroyerMode] = useState(true);
+  const [isDestroyerMode, setIsDestroyerMode] = useState(false);
 
   return (
     <>
@@ -53,7 +53,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             isDestroyerMode={isDestroyerMode}
           />
         </Hook>
-        <WallDisplay type="monitor" position={[0, 5, -0.4]}>
+        <WallDisplay type="monitor" position={[0, 5, -0.4]} isDestroyerMode={isDestroyerMode}>
           {(isPoweredOn) => (
             <Screen
               type="video"

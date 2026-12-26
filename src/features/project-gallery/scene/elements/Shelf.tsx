@@ -1,6 +1,5 @@
-import * as THREE from "three";
 import { Clone, useGLTF } from "@react-three/drei";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 

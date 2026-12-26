@@ -5,9 +5,12 @@ import { audioManager } from "../../../../../shared/audio/audioInstance";
 import { useAudio } from "../../../../../shared/audio/useAudio";
 import { audioAssets } from "../../../../../shared/audio/audioAssets";
 import { resolveAssetPath } from "../../../../../shared/assets/resolveAssetPath";
+import { PhysicsExhibit } from "../PsysicsExhibit";
 
 type MonitorDisplayProps = {
   children?: (isPoweredOn: boolean) => ReactNode;
+  isDestroyerMode?: boolean;
+  onDestroy?: () => void;
 };
 
 const relativeModelPath = "assets/models/project-shop/monitor.glb";
@@ -18,7 +21,11 @@ if (!relativeModelPath) {
 
 const modelPath = resolveAssetPath(relativeModelPath);
 
-export function MonitorDisplay({ children }: MonitorDisplayProps): React.JSX.Element {
+export function MonitorDisplay({
+  children,
+  isDestroyerMode = false,
+  onDestroy,
+}: MonitorDisplayProps): React.JSX.Element {
   const [isPoweredOn, setIsPoweredOn] = useState(true);
   const { isAudioReady } = useAudio();
 
@@ -55,24 +62,39 @@ export function MonitorDisplay({ children }: MonitorDisplayProps): React.JSX.Ele
   }, [monitor, isPoweredOn]);
 
   return (
-    <group
-      position={[0, 0, 0.7]}
-      onClick={async () => {
-        const nextPowerState = !isPoweredOn;
-
-        if (isAudioReady) {
-          await audioManager.resume();
-
-          const sound = nextPowerState ? audioAssets.monitorPowerOn : audioAssets.monitorPowerOff;
-
-          audioManager.playSound(sound.id, sound.channel);
-        }
-
-        setIsPoweredOn(nextPowerState);
-      }}
+    <PhysicsExhibit
+      position={[0, 0, 0]}
+      isDestroyerMode={isDestroyerMode}
+      colliderSize={[0.6325, 0.4695, 0.1215]}
+      colliderPosition={[0, -0.0512, -0.0566]}
+      restitution={0.5}
     >
-      <primitive object={monitor} />
-      {children?.(isPoweredOn)}
-    </group>
+      <group
+        position={[0, 0, 0.7]}
+        onClick={async (event) => {
+          event.stopPropagation();
+
+          if (isDestroyerMode) {
+            onDestroy?.();
+            return;
+          }
+
+          const nextPowerState = !isPoweredOn;
+
+          if (isAudioReady) {
+            await audioManager.resume();
+
+            const sound = nextPowerState ? audioAssets.monitorPowerOn : audioAssets.monitorPowerOff;
+
+            audioManager.playSound(sound.id, sound.channel);
+          }
+
+          setIsPoweredOn(nextPowerState);
+        }}
+      >
+        <primitive object={monitor} />
+        {children?.(isPoweredOn)}
+      </group>
+    </PhysicsExhibit>
   );
 }

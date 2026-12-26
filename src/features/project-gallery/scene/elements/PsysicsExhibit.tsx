@@ -1,10 +1,15 @@
 import type { ReactNode } from "react";
-import { useRef } from "react";
+import { useEffect, useImperativeHandle, useRef } from "react";
 import { CuboidCollider, RapierRigidBody, RigidBody } from "@react-three/rapier";
 import { audioManager } from "../../../../shared/audio/audioInstance";
 import { audioAssets } from "../../../../shared/audio/audioAssets";
 
+export type PhysicsExhibitHandle = {
+  destroy: () => void;
+};
+
 type PhysicsExhibitProps = {
+  ref?: React.Ref<PhysicsExhibitHandle>;
   children: ReactNode;
   position: [number, number, number];
   rotation?: [number, number, number];
@@ -16,6 +21,7 @@ type PhysicsExhibitProps = {
 };
 
 export function PhysicsExhibit({
+  ref,
   children,
   position,
   rotation = [0, 0, 0],
@@ -26,12 +32,15 @@ export function PhysicsExhibit({
   restitution = 0.5,
 }: PhysicsExhibitProps): React.JSX.Element {
   const rigidBodyRef = useRef<RapierRigidBody>(null);
+  const initialPoseRef = useRef<{
+    translation: { x: number; y: number; z: number };
+    rotation: { x: number; y: number; z: number; w: number };
+  } | null>(null);
 
-  const handleClick = (): void => {
-    if (!isDestroyerMode) return;
-
+  const handleDestroy = (): void => {
     const body = rigidBodyRef.current;
-    if (!body) return;
+
+    if (!isDestroyerMode || !body) return;
 
     body.setBodyType(0, true);
 
@@ -59,6 +68,36 @@ export function PhysicsExhibit({
     );
   };
 
+  useEffect(() => {
+    const body = rigidBodyRef.current;
+    if (!body) return;
+
+    initialPoseRef.current = {
+      translation: { ...body.translation() },
+      rotation: { ...body.rotation() },
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isDestroyerMode) return;
+
+    const body = rigidBodyRef.current;
+    const initialPose = initialPoseRef.current;
+
+    if (!body || !initialPose) return;
+
+    body.setBodyType(1, true);
+    body.setTranslation(initialPose.translation, true);
+    body.setRotation(initialPose.rotation, true);
+    body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    body.setAngvel({ x: 0, y: 0, z: 0 }, true);
+    body.sleep();
+  }, [isDestroyerMode]);
+
+  useImperativeHandle(ref, () => ({
+    destroy: handleDestroy,
+  }));
+
   return (
     <RigidBody
       ref={rigidBodyRef}
@@ -71,18 +110,22 @@ export function PhysicsExhibit({
         audioManager.playCollision(audioAssets.collision.id, 15);
       }}
     >
-      {children}
-
+      {/* クリック判定 */}
       <mesh
         position={colliderPosition}
         onClick={(event) => {
+          if (!isDestroyerMode) return;
+
           event.stopPropagation();
-          handleClick();
+          handleDestroy();
         }}
       >
         <boxGeometry args={[colliderSize[0] * 2, colliderSize[1] * 2, colliderSize[2] * 2]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
+
+      {/* 展示物 */}
+      {children}
 
       <CuboidCollider args={colliderSize} position={colliderPosition} restitution={restitution} />
     </RigidBody>

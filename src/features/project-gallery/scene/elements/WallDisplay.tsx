@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { FrameDisplay } from "./displays/FrameDisplay";
 import { MonitorDisplay } from "./displays/MonitorDisplay";
+import { PhysicsExhibit, type PhysicsExhibitHandle } from "./PsysicsExhibit";
 
 type WallDisplayType = "frame" | "monitor";
 
@@ -28,6 +29,8 @@ export function WallDisplay({
   rotation = [0, 0, 0],
   isDestroyerMode,
 }: WallDisplayProps): React.JSX.Element {
+  const physicsExhibitRef = useRef<PhysicsExhibitHandle>(null);
+
   return (
     <>
       {type === "frame" && (
@@ -37,9 +40,21 @@ export function WallDisplay({
       )}
 
       {type === "monitor" && (
-        <group position={position} rotation={rotation}>
-          <MonitorDisplay>{children as (isPoweredOn: boolean) => ReactNode}</MonitorDisplay>
-        </group>
+        <PhysicsExhibit
+          ref={physicsExhibitRef}
+          position={position}
+          rotation={rotation}
+          isDestroyerMode={isDestroyerMode ?? false}
+          colliderSize={[0.6325, 0.4695, 0.1215]}
+          colliderPosition={[0, -0.0512, 0.6434]}
+        >
+          <MonitorDisplay
+            isDestroyerMode={isDestroyerMode}
+            onDestroy={() => physicsExhibitRef.current?.destroy()}
+          >
+            {children as (isPoweredOn: boolean) => ReactNode}
+          </MonitorDisplay>
+        </PhysicsExhibit>
       )}
     </>
   );
