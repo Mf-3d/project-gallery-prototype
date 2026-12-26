@@ -6,6 +6,8 @@ import { RetroRenderer } from "../../../shared/components/RetroRenderer";
 import { GalleryCamera } from "../components/GalleryCamera";
 import { useEffect, useRef, useState } from "react";
 import { galleryZones, getGalleryZoneId, getGalleryZoneProgress } from "../data/galleryZones";
+import { PhysicsGround } from "./elements/PhysicsGround";
+import { Physics } from "@react-three/rapier";
 
 export function ShopScene(): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -169,11 +171,14 @@ export function ShopScene(): React.JSX.Element {
           shadow-mapSize-height={512}
         />
 
-        <CheckerboardGround />
+        <Physics gravity={[0, -9.81, 0]}>
+          <CheckerboardGround />
+          <PhysicsGround />
 
-        <GalleryCamera progress={progress} />
+          <GalleryCamera progress={progress} />
 
-        <ShopLayout suppressClick={suppressClick} />
+          <ShopLayout suppressClick={suppressClick} />
+        </Physics>
 
         <RetroRenderer />
       </Canvas>

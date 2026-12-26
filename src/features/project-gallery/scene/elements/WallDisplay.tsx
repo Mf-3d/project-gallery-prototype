@@ -8,6 +8,7 @@ type WallDisplayBaseProps = {
   type: WallDisplayType;
   position?: [number, number, number];
   rotation?: [number, number, number];
+  isDestroyerMode?: boolean;
 };
 
 type WallDisplayProps =
@@ -25,14 +26,21 @@ export function WallDisplay({
   type,
   position = [0, 0, 0],
   rotation = [0, 0, 0],
+  isDestroyerMode,
 }: WallDisplayProps): React.JSX.Element {
   return (
-    <group position={position} rotation={rotation}>
-      {type === "frame" && <FrameDisplay>{children as ReactNode}</FrameDisplay>}
+    <>
+      {type === "frame" && (
+        <FrameDisplay position={position} rotation={rotation} isDestroyerMode={isDestroyerMode}>
+          {children as ReactNode}
+        </FrameDisplay>
+      )}
 
       {type === "monitor" && (
-        <MonitorDisplay>{children as (isPoweredOn: boolean) => ReactNode}</MonitorDisplay>
+        <group position={position} rotation={rotation}>
+          <MonitorDisplay>{children as (isPoweredOn: boolean) => ReactNode}</MonitorDisplay>
+        </group>
       )}
-    </group>
+    </>
   );
 }

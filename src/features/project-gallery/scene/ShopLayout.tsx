@@ -15,6 +15,7 @@ type ShopLayoutProps = {
 
 export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Element {
   const [focusedExhibitId, setFocusedExhibitId] = useState<string | null>(null);
+  const [isDestroyerMode, setIsDestroyerMode] = useState(true);
 
   return (
     <>
@@ -59,7 +60,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             />
           )}
         </WallDisplay>
-        <WallDisplay type="frame" position={[0, 3.5, -0.4]}>
+        <WallDisplay type="frame" position={[0, 3.5, -0.4]} isDestroyerMode={isDestroyerMode}>
           <Screen
             type="image"
             src={resolveAssetPath("assets/images/monitor-test.png")}
