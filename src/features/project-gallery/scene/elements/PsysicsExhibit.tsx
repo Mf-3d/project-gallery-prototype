@@ -1,6 +1,12 @@
+import * as THREE from "three";
 import type { ReactNode } from "react";
 import { useEffect, useImperativeHandle, useRef } from "react";
-import { CuboidCollider, RapierRigidBody, RigidBody } from "@react-three/rapier";
+import {
+  CuboidCollider,
+  RapierRigidBody,
+  RigidBody,
+  useBeforePhysicsStep,
+} from "@react-three/rapier";
 import { audioManager } from "../../../../shared/audio/audioInstance";
 import { audioAssets } from "../../../../shared/audio/audioAssets";
 
@@ -36,6 +42,8 @@ export function PhysicsExhibit({
     translation: { x: number; y: number; z: number };
     rotation: { x: number; y: number; z: number; w: number };
   } | null>(null);
+  const visualRef = useRef<THREE.Group>(null);
+  const shouldRestoreRef = useRef(false);
 
   const handleDestroy = (): void => {
     const body = rigidBodyRef.current;
@@ -81,18 +89,25 @@ export function PhysicsExhibit({
   useEffect(() => {
     if (isDestroyerMode) return;
 
+    shouldRestoreRef.current = true;
+  }, [isDestroyerMode]);
+
+  useBeforePhysicsStep(() => {
+    if (!shouldRestoreRef.current) return;
+
     const body = rigidBodyRef.current;
     const initialPose = initialPoseRef.current;
 
     if (!body || !initialPose) return;
 
-    body.setBodyType(1, true);
     body.setTranslation(initialPose.translation, true);
     body.setRotation(initialPose.rotation, true);
     body.setLinvel({ x: 0, y: 0, z: 0 }, true);
     body.setAngvel({ x: 0, y: 0, z: 0 }, true);
-    body.sleep();
-  }, [isDestroyerMode]);
+    body.setBodyType(1, true);
+
+    shouldRestoreRef.current = false;
+  });
 
   useImperativeHandle(ref, () => ({
     destroy: handleDestroy,
@@ -125,7 +140,7 @@ export function PhysicsExhibit({
       </mesh>
 
       {/* 展示物 */}
-      {children}
+      <group ref={visualRef}>{children}</group>
 
       <CuboidCollider args={colliderSize} position={colliderPosition} restitution={restitution} />
     </RigidBody>

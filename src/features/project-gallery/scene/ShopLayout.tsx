@@ -8,6 +8,7 @@ import { useState } from "react";
 import { audioManager } from "../../../shared/audio/audioInstance";
 import { resolveAssetPath } from "../../../shared/assets/resolveAssetPath";
 import { getGalleryZonePosition } from "../data/galleryZones";
+import { ControlBox } from "./elements/ControlBox";
 
 type ShopLayoutProps = {
   suppressClick: React.RefObject<boolean>;
@@ -20,6 +21,13 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
   return (
     <>
       <Rack category="applications" position={getGalleryZonePosition("applications")}>
+        <ControlBox
+          position={[0.8, 5, 0]}
+          isDestroyerMode={isDestroyerMode}
+          onToggleDestroyerMode={() => {
+            setIsDestroyerMode((current) => !current);
+          }}
+        />
         <Shelf position={[0, 1, 0]}>
           <Item
             id="cliibot"
@@ -53,7 +61,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             isDestroyerMode={isDestroyerMode}
           />
         </Hook>
-        <WallDisplay type="monitor" position={[0, 5, -0.4]} isDestroyerMode={isDestroyerMode}>
+        <WallDisplay type="monitor" position={[-0.3, 5.5, -0.4]} isDestroyerMode={isDestroyerMode}>
           {(isPoweredOn) => (
             <Screen
               type="video"
