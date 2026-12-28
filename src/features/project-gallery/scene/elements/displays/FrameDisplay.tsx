@@ -1,14 +1,15 @@
 import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { resolveAssetPath } from "../../../../../shared/assets/resolveAssetPath";
-import { PhysicsExhibit } from "../PsysicsExhibit";
+import { PhysicsExhibit, type PhysicsExhibitHandle } from "../PsysicsExhibit";
 
 type FrameDisplayProps = {
   children?: ReactNode;
   isDestroyerMode?: boolean;
   position: [number, number, number];
   rotation: [number, number, number];
+  onRegisterDestroy?: (destroy: () => void) => () => void;
 };
 
 const relativeModelPath = "assets/models/project-shop/frame.glb";
@@ -24,7 +25,10 @@ export function FrameDisplay({
   isDestroyerMode = false,
   position,
   rotation,
+  onRegisterDestroy,
 }: FrameDisplayProps): React.JSX.Element {
+  const exhibitRef = useRef<PhysicsExhibitHandle>(null);
+
   const { scene } = useGLTF(modelPath);
 
   const frame = useMemo(() => {
@@ -41,8 +45,15 @@ export function FrameDisplay({
     return clonedScene;
   }, [scene]);
 
+  useEffect(() => {
+    onRegisterDestroy?.(() => {
+      exhibitRef.current?.destroy();
+    });
+  }, [onRegisterDestroy]);
+
   return (
     <PhysicsExhibit
+      ref={exhibitRef}
       position={position}
       rotation={rotation}
       isDestroyerMode={isDestroyerMode ?? false}

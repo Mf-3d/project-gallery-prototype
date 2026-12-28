@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { FrameDisplay } from "./displays/FrameDisplay";
 import { MonitorDisplay } from "./displays/MonitorDisplay";
 import { PhysicsExhibit, type PhysicsExhibitHandle } from "./PsysicsExhibit";
@@ -10,6 +10,7 @@ type WallDisplayBaseProps = {
   position?: [number, number, number];
   rotation?: [number, number, number];
   isDestroyerMode?: boolean;
+  onRegisterDestroy?: (destroy: () => void) => () => void;
 };
 
 type WallDisplayProps =
@@ -28,13 +29,25 @@ export function WallDisplay({
   position = [0, 0, 0],
   rotation = [0, 0, 0],
   isDestroyerMode,
+  onRegisterDestroy,
 }: WallDisplayProps): React.JSX.Element {
   const physicsExhibitRef = useRef<PhysicsExhibitHandle>(null);
+
+  useEffect(() => {
+    onRegisterDestroy?.(() => {
+      physicsExhibitRef.current?.destroy();
+    });
+  }, [onRegisterDestroy]);
 
   return (
     <>
       {type === "frame" && (
-        <FrameDisplay position={position} rotation={rotation} isDestroyerMode={isDestroyerMode}>
+        <FrameDisplay
+          position={position}
+          rotation={rotation}
+          isDestroyerMode={isDestroyerMode}
+          onRegisterDestroy={onRegisterDestroy}
+        >
           {children as ReactNode}
         </FrameDisplay>
       )}

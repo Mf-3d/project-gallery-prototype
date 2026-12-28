@@ -4,7 +4,7 @@ import { Shelf } from "./elements/Shelf";
 import { Hook } from "./elements/Hook";
 import { WallDisplay } from "./elements/WallDisplay";
 import { Screen } from "./elements/screens/Screen";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { audioManager } from "../../../shared/audio/audioInstance";
 import { resolveAssetPath } from "../../../shared/assets/resolveAssetPath";
 import { getGalleryZonePosition } from "../data/galleryZones";
@@ -17,10 +17,42 @@ type ShopLayoutProps = {
 export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Element {
   const [focusedExhibitId, setFocusedExhibitId] = useState<string | null>(null);
   const [isDestroyerMode, setIsDestroyerMode] = useState(false);
+  const destroyHandlersRef = useRef(new Set<() => void>());
+  const destroyIndexRef = useRef(0);
+
+  const registerDestroy = useCallback((destroy: () => void) => {
+    destroyHandlersRef.current.add(destroy);
+
+    return () => {
+      destroyHandlersRef.current.delete(destroy);
+    };
+  }, []);
+
+  const destroyNextExhibit = useCallback(() => {
+    const handlers = Array.from(destroyHandlersRef.current);
+    const next = handlers[destroyIndexRef.current];
+
+    if (!next) return;
+
+    destroyIndexRef.current += 1;
+    next();
+  }, []);
+
+  useEffect(() => {
+    if (!isDestroyerMode) {
+      destroyIndexRef.current = 0;
+    }
+  }, [isDestroyerMode]);
 
   return (
     <>
-      <Rack category="applications" position={getGalleryZonePosition("applications")}>
+      <Rack
+        category="applications"
+        position={getGalleryZonePosition("applications")}
+        isShakeable
+        onShakeThreshold={destroyNextExhibit}
+        isDestroyerMode={isDestroyerMode}
+      >
         <ControlBox
           position={[0.8, 5, 0]}
           isDestroyerMode={isDestroyerMode}
@@ -43,6 +75,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             isFocused={focusedExhibitId === "cliibot"}
             suppressClick={suppressClick}
             isDestroyerMode={isDestroyerMode}
+            onRegisterDestroy={registerDestroy}
           />
         </Shelf>
         <Hook position={[0.8, 3, 0]}>
@@ -59,9 +92,15 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             isFocused={focusedExhibitId === "nyonk-engine"}
             suppressClick={suppressClick}
             isDestroyerMode={isDestroyerMode}
+            onRegisterDestroy={registerDestroy}
           />
         </Hook>
-        <WallDisplay type="monitor" position={[-0.3, 5.5, -0.4]} isDestroyerMode={isDestroyerMode}>
+        <WallDisplay
+          type="monitor"
+          position={[-0.3, 5.5, -0.4]}
+          isDestroyerMode={isDestroyerMode}
+          onRegisterDestroy={registerDestroy}
+        >
           {(isPoweredOn) => (
             <Screen
               type="video"
@@ -70,7 +109,12 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
             />
           )}
         </WallDisplay>
-        <WallDisplay type="frame" position={[0, 3.5, -0.4]} isDestroyerMode={isDestroyerMode}>
+        <WallDisplay
+          type="frame"
+          position={[0, 3.5, -0.4]}
+          isDestroyerMode={isDestroyerMode}
+          onRegisterDestroy={registerDestroy}
+        >
           <Screen
             type="image"
             src={resolveAssetPath("assets/images/monitor-test.png")}

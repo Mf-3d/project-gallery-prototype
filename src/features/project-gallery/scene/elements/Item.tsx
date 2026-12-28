@@ -1,10 +1,10 @@
 import { useGLTF } from "@react-three/drei";
 import { ProductTooltip } from "../../../../shared/components/ProductTooltip";
 import { ProductOutline } from "../../../../shared/components/ProductOutline";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { resolveAssetPath } from "../../../../shared/assets/resolveAssetPath";
 import { exhibits } from "../../../../shared/data/loadExhibits";
-import { PhysicsExhibit } from "./PsysicsExhibit";
+import { PhysicsExhibit, type PhysicsExhibitHandle } from "./PsysicsExhibit";
 
 type ItemProps = {
   id: string;
@@ -15,6 +15,7 @@ type ItemProps = {
   onFocus?: (id: string) => void;
   onBlur?: (id: string) => void;
   onTap?: (id: string) => void;
+  onRegisterDestroy?: (destroy: () => void) => () => void;
   isFocused?: boolean;
   suppressClick: React.RefObject<boolean>;
   isDestroyerMode?: boolean;
@@ -28,10 +29,19 @@ export function Item({
   onSelect,
   onFocus,
   onBlur,
+  onRegisterDestroy,
   isFocused,
   suppressClick,
   isDestroyerMode,
 }: ItemProps): React.JSX.Element {
+  const exhibitRef = useRef<PhysicsExhibitHandle>(null);
+
+  useEffect(() => {
+    onRegisterDestroy?.(() => {
+      exhibitRef.current?.destroy();
+    });
+  }, [onRegisterDestroy]);
+
   const exhibit = exhibits.find((exhibit) => exhibit.id === id);
 
   if (!exhibit) {
@@ -52,6 +62,7 @@ export function Item({
 
   return (
     <PhysicsExhibit
+      ref={exhibitRef}
       position={position}
       rotation={rotation}
       scale={scale}
