@@ -20,6 +20,10 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
   const destroyHandlersRef = useRef(new Set<() => void>());
   const destroyIndexRef = useRef(0);
 
+  const releaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isReleasingRef = useRef(false);
+  const isDestroyerModeRef = useRef(isDestroyerMode);
+
   const registerDestroy = useCallback((destroy: () => void) => {
     destroyHandlersRef.current.add(destroy);
 
@@ -32,17 +36,60 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
     const handlers = Array.from(destroyHandlersRef.current);
     const next = handlers[destroyIndexRef.current];
 
-    if (!next) return;
+    if (!next) return false;
 
     destroyIndexRef.current += 1;
     next();
+
+    return true;
   }, []);
 
+  const destroyAllExhibits = useCallback(() => {
+    if (!isDestroyerMode || isReleasingRef.current) return;
+
+    isReleasingRef.current = true;
+
+    const releaseNext = (): void => {
+      if (!isDestroyerModeRef.current) {
+        isReleasingRef.current = false;
+        return;
+      }
+
+      const hasNext = destroyNextExhibit();
+
+      if (hasNext) {
+        releaseTimerRef.current = window.setTimeout(releaseNext, 300);
+      } else {
+        releaseTimerRef.current = null;
+        isReleasingRef.current = false;
+      }
+    };
+
+    releaseNext();
+  }, [destroyNextExhibit, isDestroyerMode]);
+
   useEffect(() => {
+    isDestroyerModeRef.current = isDestroyerMode;
+
     if (!isDestroyerMode) {
       destroyIndexRef.current = 0;
+
+      if (releaseTimerRef.current !== null) {
+        window.clearTimeout(releaseTimerRef.current);
+        releaseTimerRef.current = null;
+      }
+
+      isReleasingRef.current = false;
     }
   }, [isDestroyerMode]);
+
+  useEffect(() => {
+    return () => {
+      if (releaseTimerRef.current !== null) {
+        window.clearTimeout(releaseTimerRef.current);
+      }
+    };
+  }, []);
 
   return (
     <>
@@ -50,7 +97,7 @@ export function ShopLayout({ suppressClick }: ShopLayoutProps): React.JSX.Elemen
         category="applications"
         position={getGalleryZonePosition("applications")}
         isShakeable
-        onShakeThreshold={destroyNextExhibit}
+        onShakeThreshold={destroyAllExhibits}
         isDestroyerMode={isDestroyerMode}
       >
         <ControlBox

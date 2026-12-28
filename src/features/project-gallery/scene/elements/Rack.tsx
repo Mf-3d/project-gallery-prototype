@@ -65,6 +65,11 @@ function ShakeableRack({
     if (!isDestroyerMode) {
       shakeCountRef.current = 0;
       shakeStrengthRef.current = 12;
+
+      if (rackRef.current) {
+        rackRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        rackRef.current.setAngvel({ x: 0, y: 0, z: 0 }, true);
+      }
     }
   }, [isDestroyerMode]);
 
@@ -103,7 +108,7 @@ function ShakeableRack({
 
       <RigidBody
         ref={rackRef}
-        type="dynamic"
+        type={isDestroyerMode ? "dynamic" : "fixed"}
         colliders={false}
         position={position}
         rotation={rotation}
