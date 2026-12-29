@@ -71,7 +71,7 @@ export function MonitorDisplay({
     >
       <group
         position={[0, 0, 0.7]}
-        onClick={async (event) => {
+        onClick={(event) => {
           event.stopPropagation();
 
           if (isDestroyerMode) {
@@ -81,15 +81,21 @@ export function MonitorDisplay({
 
           const nextPowerState = !isPoweredOn;
 
-          if (isAudioReady) {
-            await audioManager.resume();
-
-            const sound = nextPowerState ? audioAssets.monitorPowerOn : audioAssets.monitorPowerOff;
-
-            audioManager.playSound(sound.id, sound.channel);
-          }
-
+          // 電源状態は音声処理を待たずに更新
           setIsPoweredOn(nextPowerState);
+
+          if (!isAudioReady) return;
+
+          const sound = nextPowerState ? audioAssets.monitorPowerOn : audioAssets.monitorPowerOff;
+
+          void (async () => {
+            try {
+              await audioManager.resume();
+              audioManager.playSound(sound.id, sound.channel);
+            } catch (error) {
+              console.error("Failed to play monitor power sound:", error);
+            }
+          })();
         }}
       >
         <primitive object={monitor} />

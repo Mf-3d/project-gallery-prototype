@@ -71,15 +71,14 @@ export function ShopScene(): React.JSX.Element {
     }
 
     const category = getGalleryZoneId(progress);
-    const hash = `#${category}`;
 
-    if (previousCategory.current !== category) {
-      window.history.pushState({ category }, "", hash);
-      previousCategory.current = category;
+    if (previousCategory.current === category) {
       return;
     }
 
-    window.history.replaceState({ category }, "", hash);
+    window.history.pushState({ category }, "", `#${category}`);
+
+    previousCategory.current = category;
   }, [progress]);
 
   return (
@@ -150,8 +149,15 @@ export function ShopScene(): React.JSX.Element {
           near: 0.1,
           far: 1000,
         }}
-        onCreated={({ camera }) => {
+        onCreated={({ gl, camera }) => {
           camera.lookAt(0, 3.2, 0);
+          gl.domElement.addEventListener("webglcontextlost", (event) => {
+            console.error("WebGL context lost", event);
+          });
+
+          gl.domElement.addEventListener("webglcontextrestored", () => {
+            console.info("WebGL context restored");
+          });
         }}
         style={{
           width: "100%",

@@ -128,6 +128,7 @@ export function PhysicsExhibit({
       {/* クリック判定 */}
       <mesh
         position={colliderPosition}
+        raycast={isDestroyerMode ? undefined : () => null}
         onClick={(event) => {
           if (!isDestroyerMode) return;
 
