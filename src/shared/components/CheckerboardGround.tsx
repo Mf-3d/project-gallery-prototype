@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { useEffect, useMemo } from "react";
-import { MeshReflectorMaterial } from "@react-three/drei";
 
 type CheckerboardGroundProps = {
   size?: number;
@@ -44,16 +43,7 @@ export function CheckerboardGround({ size = 60 }: CheckerboardGroundProps): Reac
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
       <planeGeometry args={[size, size]} />
-      <MeshReflectorMaterial
-        map={texture}
-        mirror={0.5}
-        mixStrength={0.8}
-        blur={[300, 100]}
-        resolution={512}
-        mixBlur={1}
-        roughness={0.8}
-        depthScale={0}
-      />
+      <meshStandardMaterial map={texture} roughness={1} metalness={0} />
     </mesh>
   );
 }

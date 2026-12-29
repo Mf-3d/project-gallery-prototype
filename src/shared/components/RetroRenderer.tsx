@@ -45,7 +45,7 @@ export function RetroRenderer(): React.JSX.Element | null {
   useEffect(() => {
     renderTarget.current?.setSize(
       Math.max(1, Math.floor(size.width * 0.85)),
-      Math.max(1, Math.floor(size.height * 0.85)),
+      Math.max(1, Math.floor(size.height * 0.85))
     );
   }, [size.width, size.height]);
 
